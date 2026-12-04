@@ -17,7 +17,7 @@
   function canModule(m) {
     const r = CRM.store.S.role;
     if (['C', 'Q'].includes(r)) return !['accounts', 'config'].includes(m);
-    if (r === 'G') return ['overview', 'test'].includes(m);
+    if (r === 'G') return ['overview', 'test', 'public'].includes(m);
     return ['overview', 'accounts', 'config'].includes(m);
   }
 
@@ -44,7 +44,7 @@
     const activeMod = S.module || getCurrentPage();
     document.querySelectorAll('.menu [data-module]').forEach((el) => {
       const mod = el.dataset.module;
-      el.style.display = mod === 'public' || canModule(mod) ? '' : 'none';
+      el.style.display = canModule(mod) ? '' : 'none';
       el.classList.toggle('act', mod === activeMod);
     });
 
@@ -126,7 +126,7 @@
 
   function nav(m, params = {}) {
     const { store } = CRM;
-    if (m !== 'public' && !canModule(m)) return;
+    if (!canModule(m)) return;
     if (document.querySelector('#frm') && !store.auth.allowLeave) {
       ask('Rời biểu mẫu? Dữ liệu chưa lưu sẽ bị mất.', () => {
         store.auth.allowLeave = true;
@@ -173,7 +173,7 @@
     store.persist();
 
     const curPage = getCurrentPage();
-    if (curPage === 'public' || canModule(curPage)) {
+    if (canModule(curPage)) {
       store.S.module = curPage;
       syncCustomerUrl();
       render();
@@ -364,7 +364,7 @@
     }
 
     // Kiểm tra quyền truy cập trang hiện tại
-    if (page !== 'public' && !canModule(page)) {
+    if ((active || page !== 'public') && !canModule(page)) {
       location.replace(pageUrl(defaultModuleForRole(store.S.role)));
       return;
     }

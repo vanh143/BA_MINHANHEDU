@@ -272,7 +272,10 @@
       history: [],
     };
 
-    /* Chuẩn hóa dữ liệu cũ & tạo bài test/tài khoản học sinh tương ứng */
+    /* Loại bỏ tài khoản học sinh khỏi danh sách tài khoản nhân sự (kể cả dữ liệu đã lưu trước đó) */
+    store.accounts = store.accounts.filter((a) => a.role !== 'Học sinh' && !['HS260011', 'HS260012'].includes(a.id));
+
+    /* Chuẩn hóa dữ liệu cũ & tạo bài test tương ứng */
     for (const x of store.D) {
       x.log ||= [];
       x.tv ||= [];
@@ -290,9 +293,6 @@
         }
         t.history ||= [];
         t.date ||= '';
-      }
-      if (x.hs && !store.accounts.some((a) => a.id === x.hs)) {
-        store.accounts.push({ id: x.hs, name: x.name, role: 'Học sinh', state: 'Hoạt động' });
       }
       if (x.test && !store.tests.some((t) => t.kh === x.id)) {
         store.tests.push({
@@ -483,15 +483,6 @@
     if (n === 1 && old === 6) x.restart = now();
     if (n === 5 && !x.hs) {
       x.hs = 'HS26' + String(++store.hsSeq).padStart(4, '0');
-      store.accounts.push({
-        id: x.hs,
-        name: x.name,
-        role: 'Học sinh',
-        state: 'Hoạt động',
-        level: x.level || '',
-        levelTest: x.levelTest,
-        levelVersion: x.levelVersion,
-      });
       x.log.unshift([now(), 'Hệ thống', 'Mã học sinh', '', x.hs]);
     }
   }

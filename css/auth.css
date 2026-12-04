@@ -317,9 +317,15 @@
   cursor: pointer;
 }
 
-.lforgot:hover {
+.lforgot:hover:not(:disabled) {
   color: var(--gd);
   text-decoration: underline;
+}
+
+.lforgot:disabled {
+  color: #94a3b8;
+  cursor: not-allowed;
+  text-decoration: none;
 }
 
 .lforgot:focus-visible {

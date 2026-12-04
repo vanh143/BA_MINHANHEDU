@@ -50,14 +50,23 @@
     return `<div class="lalert ${type}" role="alert" aria-live="polite">${ic}<div>${msg}</div></div>`;
   }
 
-  function toast(m) {
-    const ok = CRM.store.persist();
+  let toastTimer = null;
+
+  function toast(m, type = 'ok') {
+    const ok = type === 'ok' ? CRM.store.persist() : true;
     document.querySelectorAll('.toast').forEach((e) => e.remove());
+    if (toastTimer) clearTimeout(toastTimer);
+
+    const icon = type === 'err' ? '✕ ' : type === 'warn' ? '⚠ ' : type === 'info' ? 'ℹ ' : '✓ ';
     const t = document.createElement('div');
-    t.className = 'toast';
-    t.textContent = '✓ ' + m + (ok ? '' : ' · Không lưu được vào bộ nhớ trình duyệt');
+    t.className = 'toast' + (type && type !== 'ok' ? ' ' + type : '');
+    t.setAttribute('role', type === 'err' ? 'alert' : 'status');
+    t.textContent = icon + m + (ok ? '' : ' · Không lưu được vào bộ nhớ trình duyệt');
     document.body.appendChild(t);
-    setTimeout(() => t.remove(), 3000);
+    toastTimer = setTimeout(() => {
+      t.remove();
+      toastTimer = null;
+    }, 3000);
   }
 
   function modal(html) {

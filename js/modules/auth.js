@@ -264,7 +264,7 @@
     };
   }
 
-  /* --- Modal: Đổi mật khẩu --- */
+  /* --- Modal: Đổi mật khẩu (11 bước, AC 1-2 & Wireframe) --- */
   function openChangePasswordModal() {
     const { store } = CRM;
     const L = CRM.ui.getLayer();
@@ -278,33 +278,32 @@
       <form id="cpForm" novalidate>
         <div class="lfield">
           <label for="cpOld">Mật khẩu hiện tại <i>*</i></label>
-          <div class="linput" id="cpOldW">${ICONS.LOCK}<input id="cpOld" type="password" autocomplete="current-password" maxlength="128" placeholder="Nhập mật khẩu hiện tại"><button type="button" class="leye" id="cpOldE" aria-label="Hiện mật khẩu" aria-pressed="false">${ICONS.EYE_OFF}</button></div>
+          <div class="linput" id="cpOldW">${ICONS.LOCK}<input id="cpOld" type="password" autocomplete="current-password" maxlength="128" placeholder="Nhập mật khẩu đang sử dụng"><button type="button" class="leye" id="cpOldE" aria-label="Hiện mật khẩu" aria-pressed="false">${ICONS.EYE_OFF}</button></div>
           <div class="lerr" id="e_cpOld" role="alert"></div>
         </div>
         <div class="lfield">
           <label for="cpNew">Mật khẩu mới <i>*</i></label>
-          <div class="linput" id="cpNewW">${ICONS.LOCK}<input id="cpNew" type="password" autocomplete="new-password" maxlength="128" placeholder="Nhập mật khẩu mới"><button type="button" class="leye" id="cpNewE" aria-label="Hiện mật khẩu" aria-pressed="false">${ICONS.EYE_OFF}</button></div>
+          <div class="linput" id="cpNewW">${ICONS.LOCK}<input id="cpNew" type="password" autocomplete="new-password" maxlength="128" placeholder="Nhập mật khẩu mới (tối thiểu 8 ký tự)"><button type="button" class="leye" id="cpNewE" aria-label="Hiện mật khẩu" aria-pressed="false">${ICONS.EYE_OFF}</button></div>
           <div class="lcaps" id="cpCaps" hidden>⚠ Phím Caps Lock đang bật</div>
           <div class="lpw-meter">
             <div class="lpw-bars" id="cpBars"><i></i><i></i><i></i></div>
             <div class="lpw-rules">
-              <span id="cprLen">• Tối thiểu 8 ký tự</span>
-              <span id="cprCase">• Gồm chữ hoa và chữ thường</span>
-              <span id="cprNum">• Có ít nhất 1 chữ số</span>
+              <span id="cprLen">• Tối thiểu 8 ký tự (bắt buộc)</span>
+              <span id="cprCase">• Nên gồm chữ hoa và chữ thường</span>
+              <span id="cprNum">• Nên có ít nhất 1 chữ số</span>
             </div>
           </div>
           <div class="lerr" id="e_cpNew" role="alert"></div>
         </div>
         <div class="lfield">
           <label for="cpConf">Xác nhận mật khẩu mới <i>*</i></label>
-          <div class="linput" id="cpConfW">${ICONS.LOCK}<input id="cpConf" type="password" autocomplete="new-password" maxlength="128" placeholder="Nhập lại mật khẩu mới"><button type="button" class="leye" id="cpConfE" aria-label="Hiện mật khẩu" aria-pressed="false">${ICONS.EYE_OFF}</button></div>
+          <div class="linput" id="cpConfW">${ICONS.LOCK}<input id="cpConf" type="password" autocomplete="new-password" maxlength="128" placeholder="Nhập lại mật khẩu mới để xác nhận"><button type="button" class="leye" id="cpConfE" aria-label="Hiện mật khẩu" aria-pressed="false">${ICONS.EYE_OFF}</button></div>
           <div class="lerr" id="e_cpConf" role="alert"></div>
         </div>
-        <label class="lchk" style="margin-top:4px;font-size:13px"><input type="checkbox" id="cpRelogin"><span>Đăng xuất phiên hiện tại và đăng nhập lại bằng mật khẩu mới</span></label>
         <div class="row modal-foot">
           <div class="sp"></div>
           <button type="button" class="btn" id="mC">Hủy</button>
-          <button type="submit" class="btn p" id="mS">Cập nhật mật khẩu</button>
+          <button type="submit" class="btn p" id="mS">Lưu thay đổi</button>
         </div>
       </form>
     </div>`);
@@ -319,6 +318,7 @@
     bindPwToggle($('cpConfE'), confI);
     bindCaps(oldI, caps);
     bindCaps(newI, caps);
+    bindCaps(confI, caps);
     $('mC').onclick = cancelDirty(L);
 
     const updStrength = () => {
@@ -326,11 +326,11 @@
       const sc = pwScore(newI.value);
       $('cpBars').className = 'lpw-bars' + (sc ? ' s' + sc : '');
       $('cprLen').className = c.len ? 'ok' : '';
-      $('cprLen').textContent = (c.len ? '✓ ' : '• ') + 'Tối thiểu 8 ký tự';
+      $('cprLen').textContent = (c.len ? '✓ ' : '• ') + 'Tối thiểu 8 ký tự (bắt buộc)';
       $('cprCase').className = c.case ? 'ok' : '';
-      $('cprCase').textContent = (c.case ? '✓ ' : '• ') + 'Gồm chữ hoa và chữ thường';
+      $('cprCase').textContent = (c.case ? '✓ ' : '• ') + 'Nên gồm chữ hoa và chữ thường';
       $('cprNum').className = c.num ? 'ok' : '';
-      $('cprNum').textContent = (c.num ? '✓ ' : '• ') + 'Có ít nhất 1 chữ số';
+      $('cprNum').textContent = (c.num ? '✓ ' : '• ') + 'Nên có ít nhất 1 chữ số';
     };
 
     const clr = (id) => {
@@ -352,17 +352,16 @@
       const vOld = oldI.value;
       const vNew = newI.value;
       const vConf = confI.value;
-      const c = pwChecks(vNew);
       let eOld = '';
       let eNew = '';
       let eConf = '';
+
+      /* Bước 5-6: Kiểm tra dữ liệu đầu vào */
       if (!vOld) eOld = 'Vui lòng nhập mật khẩu hiện tại.';
-      else if (vOld !== curPw) eOld = 'Mật khẩu hiện tại không chính xác.';
       if (!vNew) eNew = 'Vui lòng nhập mật khẩu mới.';
-      else if (!c.len || !c.case || !c.num) eNew = 'Mật khẩu mới phải đủ 8 ký tự, gồm chữ hoa, chữ thường và chữ số.';
-      else if (vNew === curPw) eNew = 'Mật khẩu mới không được trùng với mật khẩu hiện tại.';
+      else if (vNew.length < 8) eNew = 'Mật khẩu mới phải có tối thiểu 8 ký tự.';
       if (!vConf) eConf = 'Vui lòng xác nhận mật khẩu mới.';
-      else if (vConf !== vNew) eConf = 'Mật khẩu xác nhận không khớp.';
+      else if (vConf !== vNew) eConf = 'Xác nhận mật khẩu mới không khớp.';
 
       $('e_cpOld').textContent = eOld;
       $('cpOldW').classList.toggle('bad', !!eOld);
@@ -375,6 +374,28 @@
         return;
       }
 
+      /* Bước 7-8: Xác thực mật khẩu hiện tại -> nếu sai hiển thị Toast lỗi */
+      if (vOld !== curPw) {
+        const msg = 'Mật khẩu hiện tại không chính xác.';
+        $('e_cpOld').textContent = msg;
+        $('cpOldW').classList.add('bad');
+        toast(msg, 'err');
+        oldI.select();
+        oldI.focus();
+        return;
+      }
+
+      /* Kiểm tra mật khẩu mới không trùng mật khẩu hiện tại */
+      if (vNew === curPw) {
+        const msg = 'Mật khẩu mới không được trùng với mật khẩu hiện tại.';
+        $('e_cpNew').textContent = msg;
+        $('cpNewW').classList.add('bad');
+        toast(msg, 'err');
+        newI.focus();
+        return;
+      }
+
+      /* Bước 9-11: Cập nhật mật khẩu mới & hiển thị Toast thành công */
       acc.password = vNew;
       store.adminLog.unshift({
         at: now(),
@@ -386,14 +407,8 @@
         after: 'Đã cập nhật mật khẩu',
       });
       store.persist();
-      const relogin = $('cpRelogin').checked;
       closeLayer();
-      if (relogin) {
-        clearActiveSession();
-        redirectToLogin({ type: 'ok', msg: 'Đổi mật khẩu thành công. Vui lòng đăng nhập bằng mật khẩu mới.' }, acc.id, 'Đổi mật khẩu thành công');
-      } else {
-        toast('Đổi mật khẩu thành công');
-      }
+      toast('Đổi mật khẩu thành công.', 'ok');
     };
     setTimeout(() => oldI.focus(), 40);
   }
@@ -759,126 +774,177 @@
 
     function renderForgot(seedUser = '') {
       clearLoginTimers();
+      const OTP_TTL_MS = 5 * 60 * 1000; // Mã OTP có hiệu lực trong 5 phút
+      const RESEND_COOLDOWN_MS = 60 * 1000; // Nút Gửi lại mã kích hoạt sau 60 giây
       let step = 1;
       let targetAcc = null;
       let otpCode = '';
       let otpExpire = 0;
+      let resendAt = 0;
+
+      function generateOtp() {
+        otpCode = String(Math.floor(100000 + Math.random() * 900000));
+        otpExpire = Date.now() + OTP_TTL_MS;
+        resendAt = Date.now() + RESEND_COOLDOWN_MS;
+      }
 
       function drawStep() {
         clearLoginTimers();
         if (step === 1) {
+          /* Bước 2-6: Màn hình yêu cầu khôi phục mật khẩu */
           card.innerHTML = `
             <button type="button" class="lback" id="fBack">← Quay lại đăng nhập</button>
             <div class="lcard-head" style="margin-bottom:22px">
-              <h2>Quên mật khẩu</h2>
-              <div class="lcard-sub">Nhập tên đăng nhập hoặc email đã đăng ký để nhận mã xác thực</div>
+              <h2>Khôi phục mật khẩu</h2>
+              <div class="lcard-sub">Nhập Email hoặc Tên đăng nhập đã đăng ký để nhận mã xác nhận</div>
             </div>
-            <div id="fBanner"></div>
             <form id="fForm1" novalidate>
               <div class="lfield">
-                <label for="fu">Tên đăng nhập hoặc Email <i>*</i></label>
-                <div class="linput" id="fuW">${ICONS.USER}<input id="fu" type="text" maxlength="120" placeholder="VD: mai.tt hoặc mai.tt@example.test" value="${esc(seedUser)}"></div>
+                <label for="fu">Email / Tên đăng nhập <i>*</i></label>
+                <div class="linput" id="fuW">${ICONS.USER}<input id="fu" type="text" maxlength="120" placeholder="VD: mai.tt hoặc mai.tt@example.test" value="${esc(seedUser)}" autocomplete="username"></div>
                 <div class="lerr" id="e_fu" role="alert"></div>
               </div>
-              <button type="submit" class="lsubmit">Gửi mã xác thực OTP</button>
+              <button type="submit" class="lsubmit" id="fSendBtn">Gửi mã xác nhận</button>
             </form>`;
+
           const fu = card.querySelector('#fu');
           const fuW = card.querySelector('#fuW');
           const eFu = card.querySelector('#e_fu');
-          const fb = card.querySelector('#fBanner');
+
           card.querySelector('#fBack').onclick = () => renderSignIn(null, fu.value.trim());
           fu.addEventListener('input', () => {
             fuW.classList.remove('bad');
             eFu.textContent = '';
-            fb.innerHTML = '';
           });
+
           card.querySelector('#fForm1').onsubmit = (e) => {
             e.preventDefault();
             const v = fu.value.trim();
             fu.value = v;
+
+            /* Bước 5-6: Kiểm tra dữ liệu & sự tồn tại của tài khoản -> hiển thị lỗi dạng Toast */
             if (!v) {
-              eFu.textContent = 'Vui lòng nhập tên đăng nhập hoặc email.';
+              const msg = 'Vui lòng nhập Email hoặc Tên đăng nhập.';
+              eFu.textContent = msg;
               fuW.classList.add('bad');
-              fu.focus();
-              return;
-            }
-            if (!/^[-a-zA-Z0-9._@]{4,120}$/.test(v)) {
-              eFu.textContent = 'Định dạng tên đăng nhập hoặc email không hợp lệ.';
-              fuW.classList.add('bad');
+              toast(msg, 'err');
               fu.focus();
               return;
             }
             const acc = store.findAccount(v);
             if (!acc) {
-              fb.innerHTML = alertHtml('err', 'Không tìm thấy tài khoản phù hợp trong hệ thống. Vui lòng kiểm tra lại hoặc liên hệ Quản trị viên.');
+              const msg = 'Tài khoản hoặc email không tồn tại trong hệ thống.';
+              eFu.textContent = msg;
+              fuW.classList.add('bad');
+              toast(msg, 'err');
+              fu.focus();
               return;
             }
             if (acc.state === 'Đã khóa') {
-              fb.innerHTML = alertHtml('err', 'Tài khoản này đang bị <b>khóa</b> nên không thể tự đặt lại mật khẩu. Vui lòng liên hệ Quản trị viên.');
+              const msg = 'Tài khoản này đang bị khóa. Vui lòng liên hệ Quản trị viên.';
+              eFu.textContent = msg;
+              fuW.classList.add('bad');
+              toast(msg, 'err');
+              fu.focus();
               return;
             }
+
+            /* Bước 7: Tạo OTP 6 chữ số (hiệu lực 5 phút), gửi về Email đăng ký & chuyển màn hình nhập OTP + mật khẩu mới */
             targetAcc = acc;
-            otpCode = String(Math.floor(100000 + Math.random() * 900000));
-            otpExpire = Date.now() + 120000;
+            generateOtp();
+            toast('Mã xác nhận đã được gửi đến email của bạn.', 'ok');
             step = 2;
             drawStep();
           };
           setTimeout(() => fu.focus(), 40);
-        } else if (step === 2) {
+        } else {
+          /* Bước 7-13: Màn hình nhập mã xác nhận (OTP) và đặt lại mật khẩu mới */
+          const targetEmail = targetAcc.email || 'email đã đăng ký';
           card.innerHTML = `
             <button type="button" class="lback" id="fBack">← Quay lại bước trước</button>
             <div class="lcard-head" style="margin-bottom:18px">
               <h2>Đặt lại mật khẩu</h2>
-              <div class="lcard-sub">Tài khoản: <b>${esc(targetAcc.id)}</b> · ${esc(targetAcc.email || 'Chưa có email')}</div>
+              <div class="lcard-sub">Mã xác nhận đã gửi tới <b>${esc(targetEmail)}</b></div>
             </div>
-            <div id="fBanner">${alertHtml('info', `Mã OTP mô phỏng đã được tạo: <b style="letter-spacing:2px;font-size:15px">${otpCode}</b> · Hiệu lực còn <b id="otpCd">02:00</b>.`)}</div>
+            <div id="fBanner">${alertHtml('info', `Mã OTP (mô phỏng Email): <b style="letter-spacing:2px;font-size:15px">${otpCode}</b> · Hiệu lực còn <b id="otpCd">05:00</b>.`)}</div>
             <form id="fForm2" novalidate>
               <div class="lfield">
-                <label for="fOtp">Mã xác thực OTP (6 chữ số) <i>*</i></label>
-                <div class="linput" id="fOtpW">${ICONS.KEY}<input id="fOtp" inputmode="numeric" maxlength="6" placeholder="Nhập 6 chữ số OTP"><button type="button" class="lforgot" id="fResend" style="padding:0 12px;font-size:12.5px;white-space:nowrap">Gửi lại mã</button></div>
+                <label for="fOtp">Mã xác nhận (OTP) <i>*</i></label>
+                <div class="linput" id="fOtpW">${ICONS.KEY}<input id="fOtp" type="text" inputmode="numeric" maxlength="6" placeholder="Nhập 6 chữ số OTP" autocomplete="one-time-code"><button type="button" class="lforgot" id="fResend" disabled style="padding:0 12px;font-size:12.5px;white-space:nowrap">Gửi lại mã (60s)</button></div>
                 <div class="lerr" id="e_fOtp" role="alert"></div>
               </div>
               <div class="lfield">
                 <label for="fp1">Mật khẩu mới <i>*</i></label>
-                <div class="linput" id="fp1W">${ICONS.LOCK}<input id="fp1" type="password" autocomplete="new-password" placeholder="Nhập mật khẩu mới"><button type="button" class="leye" id="fp1E" aria-label="Hiện mật khẩu">${ICONS.EYE_OFF}</button></div>
-                <div class="lpw-meter"><div class="lpw-bars" id="fBars"><i></i><i></i><i></i></div><div class="lpw-rules"><span id="frLen">• Tối thiểu 8 ký tự</span><span id="frCase">• Gồm chữ hoa và chữ thường</span><span id="frNum">• Có ít nhất 1 chữ số</span></div></div>
+                <div class="linput" id="fp1W">${ICONS.LOCK}<input id="fp1" type="password" autocomplete="new-password" maxlength="128" placeholder="Tối thiểu 8 ký tự"><button type="button" class="leye" id="fp1E" aria-label="Hiện mật khẩu" aria-pressed="false">${ICONS.EYE_OFF}</button></div>
+                <div class="lcaps" id="fpCaps" hidden>⚠ Phím Caps Lock đang bật</div>
+                <div class="lpw-meter"><div class="lpw-bars" id="fBars"><i></i><i></i><i></i></div><div class="lpw-rules"><span id="frLen">• Tối thiểu 8 ký tự (bắt buộc)</span><span id="frCase">• Nên gồm chữ hoa và chữ thường</span><span id="frNum">• Nên có ít nhất 1 chữ số</span></div></div>
                 <div class="lerr" id="e_fp1" role="alert"></div>
               </div>
               <div class="lfield">
                 <label for="fp2">Xác nhận mật khẩu mới <i>*</i></label>
-                <div class="linput" id="fp2W">${ICONS.LOCK}<input id="fp2" type="password" autocomplete="new-password" placeholder="Nhập lại mật khẩu mới"><button type="button" class="leye" id="fp2E" aria-label="Hiện mật khẩu">${ICONS.EYE_OFF}</button></div>
+                <div class="linput" id="fp2W">${ICONS.LOCK}<input id="fp2" type="password" autocomplete="new-password" maxlength="128" placeholder="Nhập lại mật khẩu mới"><button type="button" class="leye" id="fp2E" aria-label="Hiện mật khẩu" aria-pressed="false">${ICONS.EYE_OFF}</button></div>
                 <div class="lerr" id="e_fp2" role="alert"></div>
               </div>
-              <button type="submit" class="lsubmit">Xác nhận đổi mật khẩu</button>
+              <button type="submit" class="lsubmit" id="fConfirmBtn">Xác nhận</button>
             </form>`;
+
           const fOtp = card.querySelector('#fOtp');
           const fp1 = card.querySelector('#fp1');
           const fp2 = card.querySelector('#fp2');
+          const fResend = card.querySelector('#fResend');
+
           bindPwToggle(card.querySelector('#fp1E'), fp1);
           bindPwToggle(card.querySelector('#fp2E'), fp2);
+          bindCaps(fp1, card.querySelector('#fpCaps'));
+          bindCaps(fp2, card.querySelector('#fpCaps'));
 
-          const tickOtp = () => {
-            const rem = Math.max(0, Math.ceil((otpExpire - Date.now()) / 1000));
-            const el = card.querySelector('#otpCd');
-            if (el) el.textContent = String(Math.floor(rem / 60)).padStart(2, '0') + ':' + String(rem % 60).padStart(2, '0');
+          const tickTimers = () => {
+            const nowMs = Date.now();
+            const otpRem = Math.max(0, Math.ceil((otpExpire - nowMs) / 1000));
+            const cdEl = card.querySelector('#otpCd');
+            if (cdEl) {
+              if (otpRem > 0) {
+                cdEl.textContent = String(Math.floor(otpRem / 60)).padStart(2, '0') + ':' + String(otpRem % 60).padStart(2, '0');
+                cdEl.style.color = '';
+              } else {
+                cdEl.textContent = 'Đã hết hạn';
+                cdEl.style.color = 'var(--red)';
+              }
+            }
+
+            const resendRem = Math.max(0, Math.ceil((resendAt - nowMs) / 1000));
+            if (fResend) {
+              if (resendRem > 0) {
+                fResend.disabled = true;
+                fResend.textContent = `Gửi lại mã (${resendRem}s)`;
+              } else {
+                fResend.disabled = false;
+                fResend.textContent = 'Gửi lại mã';
+              }
+            }
           };
-          tickOtp();
-          loginTimers.push(setInterval(tickOtp, 1000));
+
+          tickTimers();
+          loginTimers.push(setInterval(tickTimers, 1000));
 
           card.querySelector('#fBack').onclick = () => {
             step = 1;
             seedUser = targetAcc.id;
             drawStep();
           };
-          card.querySelector('#fResend').onclick = () => {
-            otpCode = String(Math.floor(100000 + Math.random() * 900000));
-            otpExpire = Date.now() + 120000;
+
+          fResend.onclick = () => {
+            if (Date.now() < resendAt) return;
+            generateOtp();
             card.querySelector('#fBanner').innerHTML = alertHtml(
               'info',
-              `Đã gửi lại mã OTP mới: <b style="letter-spacing:2px;font-size:15px">${otpCode}</b> · Hiệu lực còn <b id="otpCd">02:00</b>.`
+              `Mã OTP mới (mô phỏng Email): <b style="letter-spacing:2px;font-size:15px">${otpCode}</b> · Hiệu lực còn <b id="otpCd">05:00</b>.`
             );
-            tickOtp();
+            tickTimers();
             fOtp.value = '';
+            card.querySelector('#fOtpW').classList.remove('bad');
+            card.querySelector('#e_fOtp').textContent = '';
+            toast('Mã xác nhận đã được gửi đến email của bạn.', 'ok');
             fOtp.focus();
           };
 
@@ -887,11 +953,11 @@
             const sc = pwScore(fp1.value);
             card.querySelector('#fBars').className = 'lpw-bars' + (sc ? ' s' + sc : '');
             card.querySelector('#frLen').className = c.len ? 'ok' : '';
-            card.querySelector('#frLen').textContent = (c.len ? '✓ ' : '• ') + 'Tối thiểu 8 ký tự';
+            card.querySelector('#frLen').textContent = (c.len ? '✓ ' : '• ') + 'Tối thiểu 8 ký tự (bắt buộc)';
             card.querySelector('#frCase').className = c.case ? 'ok' : '';
-            card.querySelector('#frCase').textContent = (c.case ? '✓ ' : '• ') + 'Gồm chữ hoa và chữ thường';
+            card.querySelector('#frCase').textContent = (c.case ? '✓ ' : '• ') + 'Nên gồm chữ hoa và chữ thường';
             card.querySelector('#frNum').className = c.num ? 'ok' : '';
-            card.querySelector('#frNum').textContent = (c.num ? '✓ ' : '• ') + 'Có ít nhất 1 chữ số';
+            card.querySelector('#frNum').textContent = (c.num ? '✓ ' : '• ') + 'Nên có ít nhất 1 chữ số';
           };
 
           fOtp.addEventListener('input', () => {
@@ -914,18 +980,24 @@
             const code = fOtp.value.trim();
             const v1 = fp1.value;
             const v2 = fp2.value;
-            const c = pwChecks(v1);
             let eo = '';
             let e1 = '';
             let e2 = '';
-            if (!code) eo = 'Vui lòng nhập mã xác thực OTP.';
-            else if (Date.now() > otpExpire) eo = 'Mã OTP đã hết hạn. Nhấn "Gửi lại mã" để nhận mã mới.';
-            else if (code !== otpCode) eo = 'Mã OTP không chính xác.';
-            if (!v1) e1 = 'Vui lòng nhập mật khẩu mới.';
-            else if (!c.len || !c.case || !c.num) e1 = 'Mật khẩu phải đủ 8 ký tự, gồm chữ hoa, chữ thường và chữ số.';
-            else if (v1 === (targetAcc.password || '12345678')) e1 = 'Mật khẩu mới không được trùng với mật khẩu hiện tại.';
-            if (!v2) e2 = 'Vui lòng xác nhận mật khẩu mới.';
-            else if (v1 !== v2) e2 = 'Mật khẩu xác nhận không khớp.';
+
+            /* Bước 10-11: Kiểm tra mã OTP và mật khẩu mới -> lỗi hiển thị dạng Toast */
+            if (!code || code.length !== 6 || Date.now() > otpExpire || code !== otpCode) {
+              eo = 'Mã xác nhận không hợp lệ hoặc đã hết hạn.';
+            }
+            if (!v1) {
+              e1 = 'Vui lòng nhập mật khẩu mới.';
+            } else if (v1.length < 8) {
+              e1 = 'Mật khẩu mới phải có tối thiểu 8 ký tự.';
+            }
+            if (!v2) {
+              e2 = 'Vui lòng xác nhận mật khẩu mới.';
+            } else if (v1 !== v2) {
+              e2 = 'Xác nhận mật khẩu mới không khớp.';
+            }
 
             card.querySelector('#e_fOtp').textContent = eo;
             card.querySelector('#fOtpW').classList.toggle('bad', !!eo);
@@ -933,10 +1005,15 @@
             card.querySelector('#fp1W').classList.toggle('bad', !!e1);
             card.querySelector('#e_fp2').textContent = e2;
             card.querySelector('#fp2W').classList.toggle('bad', !!e2);
+
             if (eo || e1 || e2) {
+              const firstErr = eo || e1 || e2;
+              toast(firstErr, 'err');
               (eo ? fOtp : e1 ? fp1 : fp2).focus();
               return;
             }
+
+            /* Bước 12-14: Cập nhật mật khẩu mới -> Toast thành công -> điều hướng về màn hình đăng nhập */
             targetAcc.password = v1;
             store.adminLog.unshift({
               at: now(),
@@ -948,21 +1025,11 @@
               after: 'Đã cập nhật mật khẩu',
             });
             store.persist();
-            step = 3;
-            drawStep();
+            clearLoginTimers();
+            renderSignIn({ type: 'ok', msg: 'Đặt lại mật khẩu thành công. Vui lòng đăng nhập bằng mật khẩu mới.' }, targetAcc.id);
+            toast('Đặt lại mật khẩu thành công.', 'ok');
           };
           setTimeout(() => fOtp.focus(), 40);
-        } else {
-          card.innerHTML = `
-            <div class="lcard-head" style="margin-bottom:20px">
-              <div style="width:58px;height:58px;border-radius:50%;background:var(--gs);color:var(--g);display:grid;place-items:center;margin:0 auto 14px">${ICONS.OK.replace('width="18" height="18"', '').replace('<svg', '<svg width="32" height="32"')}</div>
-              <h2>Đổi mật khẩu thành công</h2>
-              <div class="lcard-sub">Mật khẩu cho tài khoản <b>${esc(targetAcc.id)}</b> đã được cập nhật thành công.</div>
-            </div>
-            <button type="button" class="lsubmit" id="fDone">Đăng nhập ngay</button>`;
-          card.querySelector('#fDone').onclick = () =>
-            renderSignIn({ type: 'ok', msg: 'Đổi mật khẩu thành công. Vui lòng đăng nhập bằng mật khẩu mới.' }, targetAcc.id);
-          card.querySelector('#fDone').focus();
         }
       }
       drawStep();

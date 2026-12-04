@@ -56,8 +56,18 @@
 
   const ROLE_MATRIX = {
     Admin: ['Quản lý tài khoản', 'Cấu hình & phân quyền'],
+    'Quản trị viên': ['Quản lý tài khoản', 'Cấu hình & phân quyền'],
     'Quản lý': ['Xem hồ sơ khách hàng', 'Xem lịch sử tư vấn', 'Duyệt đề', 'Phân công chấm bài', 'Xem học sinh'],
     CSKH: [
+      'Thêm / sửa hồ sơ',
+      'Tiếp nhận online',
+      'Thêm / sửa phiếu tư vấn',
+      'Theo dõi CSKH',
+      'Tạo link test',
+      'Xem kết quả test',
+      'Quản lý học sinh',
+    ],
+    'Nhân viên': [
       'Thêm / sửa hồ sơ',
       'Tiếp nhận online',
       'Thêm / sửa phiếu tư vấn',
@@ -71,7 +81,7 @@
     'Học sinh': ['Làm bài và tra cứu kết quả qua link demo'],
   };
 
-  const ROLE_CODE = { Admin: 'A', 'Quản lý': 'Q', CSKH: 'C', 'Giáo viên': 'G' };
+  const ROLE_CODE = { Admin: 'A', 'Quản trị viên': 'A', 'Quản lý': 'Q', CSKH: 'C', 'Nhân viên': 'C', 'Giáo viên': 'G' };
   const ROLE_LABEL = { A: 'Admin', Q: 'Quản lý', C: 'Chăm sóc khách hàng', G: 'Giáo viên' };
 
   const NAV_ITEMS = [
